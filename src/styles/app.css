@@ -943,26 +943,29 @@ body {
 .maze-exit { background: #86EFAC; border: 2px solid var(--ink); }
 .maze-player { background: #7DD3FC; border: 2.5px solid var(--ink); }
 
-/* Mersal Match-3 */
+/* Mersal Match-3 (8x8) */
 .match-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(42px, 60px));
-  gap: 6px;
+  grid-template-columns: repeat(8, minmax(34px, 50px));
+  gap: 5px;
   background: #2E1065;
   padding: 10px;
   border-radius: var(--radius-md);
   border: 3.5px solid var(--ink);
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .match-tile {
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
-  border: 2.5px solid var(--ink);
-  font-size: 1.45rem;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  font-size: 1.25rem;
   display: grid;
   place-items: center;
   cursor: pointer;
   transition: transform 0.12s ease;
+  padding: 0;
 }
 
 .match-tile:hover {
@@ -1339,8 +1342,14 @@ body {
     grid-template-columns: 1fr;
   }
   .match-grid {
-    grid-template-columns: repeat(6, minmax(38px, 1fr));
+    grid-template-columns: repeat(8, minmax(30px, 1fr));
     width: 100%;
+    padding: 6px;
+    gap: 3px;
+  }
+  .match-tile {
+    font-size: 1rem;
+    border-radius: 8px;
   }
   .nickname-form {
     flex-direction: column;

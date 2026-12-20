@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GameComponentProps } from '../types/game';
 import { playSfx } from '../utils/sound';
 
-const SIZE = 6;
+const SIZE = 8;
 const TILE_ICONS = ['🎬', '⭐', '💎', '🎭', '🎟️'];
 const TILE_COLORS = ['#FF3D81', '#FFD166', '#00B8D9', '#8B5CF6', '#14B8A6'];
 
 const LEVEL_TARGETS = [
-  { target: 150, moves: 12 },
-  { target: 320, moves: 15 },
-  { target: 520, moves: 18 },
+  { target: 220, moves: 15 },
+  { target: 460, moves: 18 },
+  { target: 740, moves: 20 },
 ];
 
 type Board = number[][];

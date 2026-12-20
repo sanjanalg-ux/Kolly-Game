@@ -36,6 +36,8 @@ export const FestivalFireworks: React.FC<GameComponentProps> = ({
   const nextIdRef = useRef(1);
   const scoreRef = useRef(0);
   const hitsRef = useRef(0);
+  const timeLeftRef = useRef(30);
+  const burstTimersRef = useRef<number[]>([]);
   const endedRef = useRef(false);
   const soundRef = useRef(soundEnabled);
   soundRef.current = soundEnabled;
@@ -46,6 +48,9 @@ export const FestivalFireworks: React.FC<GameComponentProps> = ({
 
   useEffect(() => {
     endedRef.current = false;
+    timeLeftRef.current = 30;
+    scoreRef.current = 0;
+    hitsRef.current = 0;
 
     const spawn = () => {
       const r = Math.random();
@@ -90,31 +95,30 @@ export const FestivalFireworks: React.FC<GameComponentProps> = ({
     }, 80);
 
     const clockTimer = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          if (!endedRef.current) {
-            endedRef.current = true;
-            window.clearInterval(spawnTimer);
-            window.clearInterval(moveTimer);
-            window.clearInterval(clockTimer);
-            const finalScore = scoreRef.current;
-            playSfx(finalScore >= 120 ? 'win' : 'lose', soundRef.current);
-            onEndRef.current({
-              score: finalScore,
-              won: finalScore >= 120,
-              detail: `Popped ${hitsRef.current} festive targets in 30 seconds!`,
-            });
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
+      const nextTime = Math.max(0, timeLeftRef.current - 1);
+      timeLeftRef.current = nextTime;
+      setTimeLeft(nextTime);
+      if (nextTime <= 0 && !endedRef.current) {
+        endedRef.current = true;
+        window.clearInterval(spawnTimer);
+        window.clearInterval(moveTimer);
+        window.clearInterval(clockTimer);
+        const finalScore = scoreRef.current;
+        playSfx(finalScore >= 120 ? 'win' : 'lose', soundRef.current);
+        onEndRef.current({
+          score: finalScore,
+          won: finalScore >= 120,
+          detail: `Popped ${hitsRef.current} festive targets in 30 seconds!`,
+        });
+      }
     }, 1000);
 
     return () => {
       window.clearInterval(spawnTimer);
       window.clearInterval(moveTimer);
       window.clearInterval(clockTimer);
+      for (const tid of burstTimersRef.current) window.clearTimeout(tid);
+      burstTimersRef.current = [];
     };
   }, []);
 
@@ -149,9 +153,11 @@ export const FestivalFireworks: React.FC<GameComponentProps> = ({
       ...prev,
       { id: burstId, x: t.x, y: t.y, label: delta > 0 ? `+${delta}` : `${delta}`, color },
     ]);
-    window.setTimeout(() => {
+    const tid = window.setTimeout(() => {
       setBursts((prev) => prev.filter((b) => b.id !== burstId));
+      burstTimersRef.current = burstTimersRef.current.filter((id) => id !== tid);
     }, 550);
+    burstTimersRef.current.push(tid);
   };
 
   return (

@@ -61,11 +61,17 @@ export const GhilliKabaddiRush: React.FC<GameComponentProps> = ({
     const onUp = (e: KeyboardEvent) => {
       keysRef.current[e.code] = false;
     };
+    const onBlur = () => {
+      keysRef.current = {};
+      touchDirRef.current = { dx: 0, dy: 0 };
+    };
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 
@@ -225,6 +231,7 @@ export const GhilliKabaddiRush: React.FC<GameComponentProps> = ({
         state.px = 52;
         state.py = H / 2;
         state.defenders = makeDefenders(state.round);
+        state.uiTick = 0.1;
       }
 
       // Move defenders & check collision
@@ -297,6 +304,7 @@ export const GhilliKabaddiRush: React.FC<GameComponentProps> = ({
           onPointerDown={() => setDir(0, -1)}
           onPointerUp={() => setDir(0, 0)}
           onPointerLeave={() => setDir(0, 0)}
+          onPointerCancel={() => setDir(0, 0)}
           aria-label="Move up"
         >▲</button>
         <div />
@@ -306,6 +314,7 @@ export const GhilliKabaddiRush: React.FC<GameComponentProps> = ({
           onPointerDown={() => setDir(-1, 0)}
           onPointerUp={() => setDir(0, 0)}
           onPointerLeave={() => setDir(0, 0)}
+          onPointerCancel={() => setDir(0, 0)}
           aria-label="Move left"
         >◄</button>
         <button
@@ -314,6 +323,7 @@ export const GhilliKabaddiRush: React.FC<GameComponentProps> = ({
           onPointerDown={() => setDir(0, 1)}
           onPointerUp={() => setDir(0, 0)}
           onPointerLeave={() => setDir(0, 0)}
+          onPointerCancel={() => setDir(0, 0)}
           aria-label="Move down"
         >▼</button>
         <button
@@ -322,6 +332,7 @@ export const GhilliKabaddiRush: React.FC<GameComponentProps> = ({
           onPointerDown={() => setDir(1, 0)}
           onPointerUp={() => setDir(0, 0)}
           onPointerLeave={() => setDir(0, 0)}
+          onPointerCancel={() => setDir(0, 0)}
           aria-label="Move right"
         >►</button>
       </div>

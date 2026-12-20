@@ -59,6 +59,7 @@ export const MasterCampusDash: React.FC<GameComponentProps> = ({
   });
 
   const [hud, setHud] = useState({ score: 0, lives: 3, pct: 0, cp: 'Start' });
+  const lastHudRef = useRef({ score: 0, lives: 3, pct: 0, cp: 'Start' });
 
   const jump = useCallback(() => {
     const s = stateRef.current;
@@ -274,12 +275,12 @@ export const MasterCampusDash: React.FC<GameComponentProps> = ({
       }
 
       const pct = Math.min(100, Math.floor((s.progress / FINISH_DIST) * 100));
-      setHud({
-        score: s.score,
-        lives: s.lives,
-        pct,
-        cp: s.checkpointX >= 1200 ? 'CP2' : s.checkpointX >= 700 ? 'CP1' : 'Start',
-      });
+      const cp = s.checkpointX >= 1200 ? 'CP2' : s.checkpointX >= 700 ? 'CP1' : 'Start';
+      const lh = lastHudRef.current;
+      if (lh.score !== s.score || lh.lives !== s.lives || lh.pct !== pct || lh.cp !== cp) {
+        lastHudRef.current = { score: s.score, lives: s.lives, pct, cp };
+        setHud({ score: s.score, lives: s.lives, pct, cp });
+      }
 
       draw();
       rafRef.current = requestAnimationFrame(tick);

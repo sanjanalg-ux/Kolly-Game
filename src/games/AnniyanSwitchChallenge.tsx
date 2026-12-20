@@ -106,11 +106,17 @@ export const AnniyanSwitchChallenge: React.FC<GameComponentProps> = ({
     const onUp = (e: KeyboardEvent) => {
       keysRef.current[e.code] = false;
     };
+    const onBlur = () => {
+      keysRef.current = {};
+      touchRef.current = { left: false, right: false };
+    };
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', onBlur);
     };
   }, [switchMode, triggerJump]);
 
@@ -374,6 +380,7 @@ export const AnniyanSwitchChallenge: React.FC<GameComponentProps> = ({
           onPointerDown={() => (touchRef.current.left = true)}
           onPointerUp={() => (touchRef.current.left = false)}
           onPointerLeave={() => (touchRef.current.left = false)}
+          onPointerCancel={() => (touchRef.current.left = false)}
           aria-label="Move left"
         >◄</button>
         <button type="button" className="btn btn-arcade btn-pink" onClick={triggerJump}>
@@ -385,6 +392,7 @@ export const AnniyanSwitchChallenge: React.FC<GameComponentProps> = ({
           onPointerDown={() => (touchRef.current.right = true)}
           onPointerUp={() => (touchRef.current.right = false)}
           onPointerLeave={() => (touchRef.current.right = false)}
+          onPointerCancel={() => (touchRef.current.right = false)}
           aria-label="Move right"
         >►</button>
       </div>
